@@ -22,7 +22,7 @@ Bilgisayar başındaki oturuşu laptop kamerasıyla izleyip 100 üzerinden anlı
 pip install -r requirements.txt
 ```
 
-Yüz modeli `face_detection_yunet_2023mar.onnx` depoda yok. [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) sayfasından indirip `main.py` ile aynı klasöre koyun.
+Yüz modeli `face_detection_yunet_2023mar.onnx` depoyla birlikte gelir, ayrıca indirmeye gerek yok. Model [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) projesinden alınmıştır ve MIT lisanslıdır (`YUNET_LICENSE.txt`).
 
 ## Kullanım
 
