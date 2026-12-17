@@ -74,6 +74,10 @@ def main():
     if not MODEL.exists():
         sys.exit(f"Yuz modeli bulunamadi: {MODEL.name} dosyasi bu klasorde olmali.")
 
+    # OpenCV 5 model yuklenirken zararsiz bir uyari basiyor. Sadece gercek hatalari goster.
+    cv2.utils.logging.setLogLevel(cv2.utils.logging.LOG_LEVEL_ERROR)
+
+    print("Kamera aciliyor, birkac saniye surebilir...")
     kamera = cv2.VideoCapture(0)
     tamam, kare = kamera.read()
     if not tamam:
@@ -82,6 +86,11 @@ def main():
 
     yukseklik, genislik = kare.shape[:2]
     dedektor = dedektor_olustur(genislik, yukseklik)
+
+    # Pencere diger pencerelerin arkasinda kalmasin.
+    cv2.namedWindow(PENCERE)
+    cv2.setWindowProperty(PENCERE, cv2.WND_PROP_TOPMOST, 1)
+    print("Hazir. Kamera penceresine tikla.  BOSLUK: kalibrasyon   Q: cikis")
 
     referans = None             # dogru durusun olcumleri
     kalibrasyon_basi = None     # None degilse su an kalibrasyon yapiliyor
@@ -146,4 +155,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("Program Ctrl+C ile durduruldu.")
