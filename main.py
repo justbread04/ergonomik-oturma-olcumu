@@ -1,7 +1,7 @@
-"""Ergonomik Oturma Olcumu.  BOSLUK: kalibrasyon   M: ten maskesi   Q: cikis
+"""Ergonomik Oturma Olcumu.  BOSLUK: kalibrasyon   M: ten maskesi   S: ses   Q: cikis
 
-Not: cv2.putText Turkce karakterleri duzgun yazmayabilir, ekrandaki yazilar bu yuzden
-Turkce karaktersiz.
+Ekrandaki yazilar OpenCV 5'in yazi tipi destegiyle (cv2.FontFace) Turkce karakterli
+yazilir. Eski OpenCV surumlerinde Turkce karakterler yerine soru isareti cikabilir.
 """
 
 import sys
@@ -13,6 +13,8 @@ import numpy as np
 
 from boyun import boyun_ciz, boyun_olc, maskeyi_koy
 from puanlama import KURALLAR, hatalari_bul, puanla, uzaklik_cm, yuzu_olc
+from ses import Konusmaci
+from uyarilar import METINLER
 
 MODEL = Path(__file__).parent / "face_detection_yunet_2023mar.onnx"
 PENCERE = "Ergonomik Oturma Olcumu"
@@ -28,6 +30,11 @@ EN_KISA_REFERANS_BOYUN = 0.05  # kalibrasyonda boyun bundan kisaysa (gorunmuyors
 
 YESIL, SARI, KIRMIZI, BEYAZ = (80, 200, 80), (0, 200, 255), (60, 60, 230), (255, 255, 255)
 CAMGOBEGI = (255, 200, 0)
+
+try:
+    YAZI_TIPI = cv2.FontFace("sans")  # OpenCV 5: Turkce karakterleri yazabilen yazi tipi
+except (AttributeError, cv2.error):
+    YAZI_TIPI = None
 
 
 def dedektor_olustur(genislik, yukseklik):
@@ -49,9 +56,35 @@ def renk_sec(puan):
 
 
 def yaz(kare, metin, konum, renk=BEYAZ, boyut=0.7):
-    # Once kalin siyah, sonra renkli: yazi her arka planda okunur.
-    cv2.putText(kare, metin, konum, cv2.FONT_HERSHEY_SIMPLEX, boyut, (0, 0, 0), 5, cv2.LINE_AA)
-    cv2.putText(kare, metin, konum, cv2.FONT_HERSHEY_SIMPLEX, boyut, renk, 2, cv2.LINE_AA)
+    """Yazinin altina siyah bir kenar cizer, boylece yazi her arka planda okunur.
+
+    Yazi pencereye sigmiyorsa kucultulur.
+    """
+    if YAZI_TIPI is None:
+        cv2.putText(kare, metin, konum, cv2.FONT_HERSHEY_SIMPLEX, boyut, (0, 0, 0), 5, cv2.LINE_AA)
+        cv2.putText(kare, metin, konum, cv2.FONT_HERSHEY_SIMPLEX, boyut, renk, 2, cv2.LINE_AA)
+        return
+    x, y = konum
+    piksel = int(boyut * 30)
+    while piksel > 10 and _genislik(metin, piksel) > kare.shape[1] - x - 10:
+        piksel -= 1
+    kenar = 2 if piksel >= 20 else 1
+    for dx, dy in ((-kenar, 0), (kenar, 0), (0, -kenar), (0, kenar),
+                   (-kenar, -kenar), (kenar, kenar), (-kenar, kenar), (kenar, -kenar)):
+        cv2.putText(kare, metin, (x + dx, y + dy), (0, 0, 0), YAZI_TIPI, piksel, 700)
+    cv2.putText(kare, metin, konum, renk, YAZI_TIPI, piksel, 700)
+
+
+_genislikler = {}
+
+
+def _genislik(metin, piksel):
+    """Yazinin piksel genisligi. Bir kez olculur, sonra hatirlanir."""
+    if (metin, piksel) not in _genislikler:
+        bos = np.zeros((piksel * 2, 8, 3), np.uint8)
+        son_x = cv2.putText(bos, metin, (0, piksel), (0, 0, 0), YAZI_TIPI, piksel, 700)[0][0]
+        _genislikler[(metin, piksel)] = son_x
+    return _genislikler[(metin, piksel)]
 
 
 def yuzu_ciz(kare, yuz, renk):
@@ -70,10 +103,10 @@ def paneli_ciz(kare, puan, kesintiler, cm, boyun_yuzde):
         etiket, agirlik = KURALLAR[ad][0], KURALLAR[ad][3]
         yaz(kare, f"{etiket}: -{kesinti:.0f}/{agirlik}", (20, 110 + i * 25), boyut=0.55)
     satir = 110 + len(kesintiler) * 25 + 10
-    yaz(kare, f"Ekrana uzaklik: ~{cm:.0f} cm", (20, satir), boyut=0.55)
-    metin = "olculemiyor" if boyun_yuzde is None else f"%{boyun_yuzde:.0f}"
+    yaz(kare, f"Ekrana uzaklık: ~{cm:.0f} cm", (20, satir), boyut=0.55)
+    metin = "ölçülemiyor" if boyun_yuzde is None else f"%{boyun_yuzde:.0f}"
     boyun_rengi = KIRMIZI if boyun_yuzde is not None and boyun_yuzde < BOYUN_UYARI_YUZDESI else CAMGOBEGI
-    yaz(kare, f"Gorunen boyun: {metin}", (20, satir + 25), boyun_rengi, 0.55)
+    yaz(kare, f"Görünen boyun: {metin}", (20, satir + 25), boyun_rengi, 0.55)
 
 
 def durus_bozuk_mu(puan, kesintiler):
@@ -107,7 +140,8 @@ def main():
     cv2.namedWindow(PENCERE, cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
     cv2.resizeWindow(PENCERE, genislik, yukseklik)
     cv2.setWindowProperty(PENCERE, cv2.WND_PROP_TOPMOST, 1)
-    print("Hazir. Kamera penceresine tikla.  BOSLUK: kalibrasyon   M: ten maskesi   Q: cikis")
+    print("Hazir. Kamera penceresine tikla.  BOSLUK: kalibrasyon   M: ten maskesi   S: ses   Q: cikis")
+    konusmaci = Konusmaci()
 
     referans = None             # dogru durusun olcumleri
     kalibrasyon_basi = None     # None degilse su an kalibrasyon yapiliyor
@@ -132,7 +166,7 @@ def main():
 
         if yuz is None:
             yumusak = bozuk_basi = boyun_yumusak = boyun_kisa_basi = None
-            yaz(kare, "Yuz bulunamadi", alt_yazi, SARI)
+            yaz(kare, "Yüz bulunamadı", alt_yazi, SARI)
         else:
             olcum = yuzu_olc(yuz)
             # Ustel ortalama: yeni olcumun %20'si + eskinin %80'i
@@ -151,32 +185,38 @@ def main():
                 if boyun is not None:
                     boyun_ornekleri.append(boyun["oran"])
                 yuzu_ciz(kare, yuz, SARI)
-                yaz(kare, "Dik otur, kipirdama...", alt_yazi, SARI)
+                yaz(kare, "Dik otur, kıpırdama...", alt_yazi, SARI)
             elif referans is None:
                 yuzu_ciz(kare, yuz, BEYAZ)
-                yaz(kare, "Dik otur ve BOSLUK tusuna bas", alt_yazi)
+                yaz(kare, "Dik otur ve BOŞLUK tuşuna bas", alt_yazi)
             else:
                 puan, kesintiler = puanla(hatalari_bul(yumusak, referans))
                 boyun_yuzde = (None if ref_boyun is None or boyun_yumusak is None
                                else 100 * boyun_yumusak / ref_boyun)
                 yuzu_ciz(kare, yuz, renk_sec(puan))
                 paneli_ciz(kare, puan, kesintiler, uzaklik_cm(yuz, genislik), boyun_yuzde)
-                if not durus_bozuk_mu(puan, kesintiler):
+                aktif_uyarilar = []
+                bozuk = durus_bozuk_mu(puan, kesintiler)
+                if not bozuk:
                     bozuk_basi = None
                 elif bozuk_basi is None:
                     bozuk_basi = simdi
                 elif simdi - bozuk_basi >= UYARI_GECIKMESI:
                     en_buyuk_hata = max(kesintiler, key=kesintiler.get)
-                    yaz(kare, KURALLAR[en_buyuk_hata][4], alt_yazi, KIRMIZI, 0.9)
+                    yaz(kare, METINLER[en_buyuk_hata], alt_yazi, KIRMIZI, 0.8)
+                    aktif_uyarilar.append(en_buyuk_hata)
 
-                # Ekstra uyari: puandan bagimsiz, gorunen boyun kisaldiysa.
-                if boyun_yuzde is None or boyun_yuzde >= BOYUN_UYARI_YUZDESI:
+                # Ekstra uyari: puandan bagimsiz, gorunen boyun kisaldiysa (kaplumbaga boyun).
+                boyun_kisa = boyun_yuzde is not None and boyun_yuzde < BOYUN_UYARI_YUZDESI
+                if not boyun_kisa:
                     boyun_kisa_basi = None
                 elif boyun_kisa_basi is None:
                     boyun_kisa_basi = simdi
                 elif simdi - boyun_kisa_basi >= UYARI_GECIKMESI:
-                    yaz(kare, "Boynunu one uzatma! (kaplumbaga boyun)",
-                        (20, yukseklik - 65), KIRMIZI, 0.9)
+                    yaz(kare, METINLER["boyun_uzatma"], (20, yukseklik - 60), KIRMIZI, 0.8)
+                    aktif_uyarilar.append("boyun_uzatma")
+
+                konusmaci.guncelle(simdi, aktif_uyarilar, not bozuk and not boyun_kisa)
 
         if kalibrasyon_basi is not None and simdi - kalibrasyon_basi >= KALIBRASYON_SURESI:
             if len(ornekler) >= 10:
@@ -191,6 +231,8 @@ def main():
                 print("Kalibrasyon olmadi: yuz yeterince gorunmedi, tekrar dene.")
             kalibrasyon_basi = None
 
+        if konusmaci.calisiyor and not konusmaci.acik:
+            yaz(kare, "Ses kapalı (S)", (genislik - 150, yukseklik - 100), SARI, 0.5)
         cv2.imshow(PENCERE, kare)
         tus = cv2.waitKey(1) & 0xFF
         if tus in (ord("q"), ord("Q")) or cv2.getWindowProperty(PENCERE, cv2.WND_PROP_VISIBLE) < 1:
@@ -200,7 +242,10 @@ def main():
             boyun_ornekleri, boyun_kisa_basi = [], None
         if tus in (ord("m"), ord("M")):
             maske_goster = not maske_goster
+        if tus in (ord("s"), ord("S")):
+            print("Ses " + ("acildi." if konusmaci.ac_kapa() else "kapatildi."))
 
+    konusmaci.sustur()
     kamera.release()
     cv2.destroyAllWindows()
 

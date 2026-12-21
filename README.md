@@ -13,8 +13,8 @@ Puanlama boyun ağırlıklıdır: 100 puanın 75'i boyunla ilgili ölçümlerden
 
 | Hata | Ölçüm | En fazla kesinti |
 |---|---|---|
-| Ekrana mesafe | Yüzün büyümesi (ekrana yaklaşma, başı öne uzatma) | 35 |
-| Boyun öne eğik | Burun ucunun göz ile ağız arasında aşağı kayması | 25 |
+| Ekrana mesafe | Yüzün büyümesi (ekrana yaklaşma, başı öne uzatma) | 30 |
+| Boyun öne eğik | Burun ucunun göz ile ağız arasında aşağı kayması | 30 |
 | Boyun yana eğik | Göz çizgisinin açısı | 15 |
 | Çökme | Yüzün aşağı inmesi | 15 |
 | Yana kayma | Yüzün sağa ya da sola gitmesi | 10 |
@@ -32,6 +32,25 @@ Kamera boynu yandan göremez. Ama boyun öne uzatıldığında çene öne ve aş
 Boyun uzunluğu yüz yüksekliğine bölünür, böylece yalnızca ekrana yaklaşmak ölçümü değiştirmez. Görünen boyun, kalibrasyondakinin %60'ının altına inip 3 saniye orada kalırsa ekranda ayrı bir uyarı çıkar. Bu uyarı puanı etkilemez.
 
 Test sonucu (görünen boyun, kalibrasyona göre): dik oturma %125-140, hafif uzatma %104, kaplumbağa boyun %29-32.
+
+### Sesli uyarılar
+
+Hatalı duruşta kırmızı uyarı yazısı çıkar ve Windows'un Türkçe sesi (Microsoft Tolga) bu cümleyi okur:
+
+| Hata | Cümle |
+|---|---|
+| Ekrana mesafe | Hey, ekrana çok yaklaştın. Biraz geri çekilir misin? |
+| Boyun öne eğik | Başını biraz kaldır, boynun öne eğildi. |
+| Boyun yana eğik | Başın yana eğildi, boynunu dikleştir. |
+| Çökme | Sandalyede aşağı kaydın, hadi dik otur. |
+| Yana kayma | Yana kaydın, ekranın ortasına geç. |
+| Kaplumbağa boyun | Boynunu öne uzatıyorsun, çeneni biraz geri çek. |
+| Duruş düzelince | Harika, böyle devam! |
+
+- Uyarı ekranda ilk çıktığında okunur, ekranda kalmaya devam ederse en fazla 30 saniyede bir tekrarlanır.
+- Bir cümle bitmeden diğeri başlamaz.
+- Uyarıdan sonra duruş 2 saniye düzgün kalırsa "Harika, böyle devam!" denir.
+- Cümleler `uyarilar.py` dosyasındadır. Sesler `sesler/` klasöründe hazır WAV dosyaları olarak gelir, bu yüzden Türkçe ses kurulu olmayan bir bilgisayarda da çalışır. Bir cümleyi değiştirirsen sesini yeniden üretmek için: `python sesleri_olustur.py` (Windows'ta Türkçe konuşma sesi gerekir).
 
 ### Ekrana uzaklık
 
@@ -55,6 +74,7 @@ python main.py
 
 - **Boşluk:** kalibrasyon (3 saniye dik ve sabit oturun)
 - **M:** ten maskesini göster / gizle
+- **S:** sesi aç / kapat
 - **Q:** çıkış
 
 Pencere kenarından çekilerek ya da büyüt düğmesiyle büyütülebilir, görüntü de onunla büyür.
@@ -63,11 +83,14 @@ Pencere kenarından çekilerek ya da büyüt düğmesiyle büyütülebilir, gör
 
 - `python durus_testi.py`: Rehberli duruş testi. Sırayla 13 duruş istenir, ölçümler `testler/` klasörüne CSV olarak kaydedilir (görüntü kaydedilmez).
 - `python durus_testi.py boyun`: Yalnızca kaplumbağa boyun testi (7 adım).
-- `python test_puanlama.py` ve `python test_boyun.py`: Kamera olmadan, uydurma verilerle birim testleri.
+- `python test_puanlama.py`, `python test_boyun.py` ve `python test_ses.py`: Kamera olmadan, uydurma verilerle birim testleri.
+- `python ses.py`: Bütün uyarı cümlelerini sırayla okur (hoparlör denemesi).
 
 ## Sınırlar
 
 - Yalnızca yüzü izler. Boyun duruşunu yüzün konumundan ve açısından çıkarır; omuz, sırt ve bel duruşunu doğrudan ölçmez.
 - Puan, kişinin kendi kalibrasyonuna göredir. Tıbbi bir ölçüm değildir.
 - Kamera açısı ya da oturma yeri değişirse yeniden kalibrasyon gerekir.
+- Sesli uyarılar yalnızca Windows'ta çalışır, diğer sistemlerde program sessiz çalışır.
+- Ekrandaki Türkçe karakterler OpenCV 5 gerektirir.
 - Boyun ölçümü ten rengine dayanır. Ten rengine yakın renkte kıyafet, balıkçı yaka, atkı, sakal ya da boynu örten saç ölçümü bozabilir. Boyun kalibrasyonda görünmezse uyarı kendiliğinden kapanır.

@@ -4,17 +4,18 @@ import math
 
 import numpy as np
 
-# Her hata icin: (ekran etiketi, tolerans, en kotu deger, en fazla kac puan gider, uyari)
+# Her hata icin: (ekran etiketi, tolerans, en kotu deger, en fazla kac puan gider)
+# Uyari cumleleri uyarilar.py'de.
 # Tolerans altindaysa puan gitmez, en kotu degerde puanin tamami gider.
 # Agirliklarin toplami 100'dur. Boyunla ilgili ilk uc kural 75 puan tutar.
 # Sinirlar 21 Aralik'taki rehberli test (durus_testi.py) sonuclarina gore ayarlandi:
 # dik otururken olcumlerin ne kadar oynadigina ve her durusta ne kadar degistigine bakildi.
 KURALLAR = {
-    "yaklasma": ("Ekrana mesafe", 0.10, 0.45, 35, "Ekrana cok yakinsin, geri cekil"),
-    "one_egilme": ("Boyun one egik", 0.035, 0.10, 25, "Boynunu one egme, basini kaldir"),
-    "egim": ("Boyun yana egik", 4.0, 15.0, 15, "Boynun yana egik, basini dikle"),
-    "cokme": ("Cokme", 0.10, 0.50, 15, "Dik otur, asagi cokmussun"),
-    "kayma": ("Yana kayma", 0.30, 0.90, 10, "Yana kaymissin, ortala"),
+    "yaklasma": ("Ekrana mesafe", 0.10, 0.45, 30),
+    "one_egilme": ("Boyun öne eğik", 0.035, 0.10, 30),
+    "egim": ("Boyun yana eğik", 4.0, 15.0, 15),
+    "cokme": ("Çökme", 0.10, 0.50, 15),
+    "kayma": ("Yana kayma", 0.30, 0.90, 10),
 }
 
 # Ekrana uzakligi cm olarak tahmin etmek icin. Yaklasik degerler, kesin olcum degil.
@@ -77,7 +78,7 @@ def hatalari_bul(olcum, referans):
 def puanla(hatalar):
     """100'den baslar, her hata icin puan duser. (puan, kesintiler) dondurur."""
     kesintiler = {}
-    for ad, (_, tolerans, en_kotu, agirlik, _) in KURALLAR.items():
+    for ad, (_, tolerans, en_kotu, agirlik) in KURALLAR.items():
         oran = (hatalar[ad] - tolerans) / (en_kotu - tolerans)
         oran = min(1.0, max(0.0, oran))  # 0 ile 1 arasinda tut
         kesintiler[ad] = oran * agirlik
