@@ -4,17 +4,38 @@ Bilgisayar başındaki oturuşu laptop kamerasıyla izleyip 100 üzerinden anlı
 
 ## Nasıl çalışır?
 
-1. OpenCV'nin yüz dedektörü (YuNet) yüzü ve gözleri bulur.
+1. OpenCV'nin yüz dedektörü (YuNet) yüzü, gözleri, burnu ve ağız köşelerini bulur.
 2. Kullanıcı dik oturup kalibrasyon yapar. Bu duruş referans alınır.
 3. Her karede yüzün konumu referansla karşılaştırılır ve puan düşülür.
 4. Duruş 3 saniye bozuk kalırsa ekranda uyarı çıkar.
 
+Puanlama boyun ağırlıklıdır: 100 puanın 75'i boyunla ilgili ölçümlerden gelir.
+
 | Hata | Ölçüm | En fazla kesinti |
 |---|---|---|
-| Çökme | Yüzün aşağı inmesi | 35 |
-| Ekrana yaklaşma | Yüzün büyümesi | 35 |
-| Yana kayma | Yüzün sağa ya da sola gitmesi | 15 |
-| Baş eğikliği | Göz çizgisinin açısı | 15 |
+| Ekrana mesafe | Yüzün büyümesi (ekrana yaklaşma, başı öne uzatma) | 35 |
+| Boyun öne eğik | Burun ucunun göz ile ağız arasında aşağı kayması | 25 |
+| Boyun yana eğik | Göz çizgisinin açısı | 15 |
+| Çökme | Yüzün aşağı inmesi | 15 |
+| Yana kayma | Yüzün sağa ya da sola gitmesi | 10 |
+
+### Kaplumbağa boyun uyarısı
+
+Kamera boynu yandan göremez. Ama boyun öne uzatıldığında çene öne ve aşağı gelir, önden bakınca çenenin altında görünen boyun kısalır. `boyun.py` bunu klasik görüntü işlemeyle ölçer:
+
+1. Yüzün ortasından ten rengi örneği alınır.
+2. Görüntü YCrCb renk uzayına çevrilir. Ten kararı ışıktan az etkilenen Cr ve Cb kanallarıyla verilir.
+3. Çenenin altındaki şerit eşiklenerek ten maskesi çıkarılır.
+4. Maske morfolojik açma ve kapama ile temizlenir.
+5. Satır satır aşağı inilerek boynun bittiği yer (yaka) bulunur.
+
+Boyun uzunluğu yüz yüksekliğine bölünür, böylece yalnızca ekrana yaklaşmak ölçümü değiştirmez. Görünen boyun, kalibrasyondakinin %60'ının altına inip 3 saniye orada kalırsa ekranda ayrı bir uyarı çıkar. Bu uyarı puanı etkilemez.
+
+Test sonucu (görünen boyun, kalibrasyona göre): dik oturma %125-140, hafif uzatma %104, kaplumbağa boyun %29-32.
+
+### Ekrana uzaklık
+
+Ekranda ayrıca ekrana yaklaşık uzaklık cm olarak gösterilir. Bu değer ortalama göz arası mesafe (6,3 cm) ve tipik laptop kamera açısı (60°) varsayılarak hesaplanır, kesin bir ölçüm değildir.
 
 ## Kurulum
 
@@ -31,12 +52,18 @@ python main.py
 ```
 
 - **Boşluk:** kalibrasyon (3 saniye dik ve sabit oturun)
+- **M:** ten maskesini göster / gizle
 - **Q:** çıkış
 
-Puanlamayı kamera olmadan denemek için: `python test_puanlama.py`
+## Testler
+
+- `python durus_testi.py`: Rehberli duruş testi. Sırayla 13 duruş istenir, ölçümler `testler/` klasörüne CSV olarak kaydedilir (görüntü kaydedilmez).
+- `python durus_testi.py boyun`: Yalnızca kaplumbağa boyun testi (7 adım).
+- `python test_puanlama.py` ve `python test_boyun.py`: Kamera olmadan, uydurma verilerle birim testleri.
 
 ## Sınırlar
 
-- Yalnızca yüzü izler. Omuz, sırt ve bel duruşunu doğrudan ölçmez.
+- Yalnızca yüzü izler. Boyun duruşunu yüzün konumundan ve açısından çıkarır; omuz, sırt ve bel duruşunu doğrudan ölçmez.
 - Puan, kişinin kendi kalibrasyonuna göredir. Tıbbi bir ölçüm değildir.
 - Kamera açısı ya da oturma yeri değişirse yeniden kalibrasyon gerekir.
+- Boyun ölçümü ten rengine dayanır. Ten rengine yakın renkte kıyafet, balıkçı yaka, atkı, sakal ya da boynu örten saç ölçümü bozabilir. Boyun kalibrasyonda görünmezse uyarı kendiliğinden kapanır.
