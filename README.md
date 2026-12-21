@@ -47,6 +47,8 @@ Yüz modeli `face_detection_yunet_2023mar.onnx` depoyla birlikte gelir, ayrıca 
 
 ## Kullanım
 
+Windows'ta `Ergonomik_Oturma_Olcumu.bat` dosyasına çift tıklamak yeterli. Ya da terminalden:
+
 ```
 python main.py
 ```
@@ -54,6 +56,8 @@ python main.py
 - **Boşluk:** kalibrasyon (3 saniye dik ve sabit oturun)
 - **M:** ten maskesini göster / gizle
 - **Q:** çıkış
+
+Pencere kenarından çekilerek ya da büyüt düğmesiyle büyütülebilir, görüntü de onunla büyür.
 
 ## Testler
 

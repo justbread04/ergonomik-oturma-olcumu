@@ -101,7 +101,11 @@ def main():
     dedektor = dedektor_olustur(genislik, yukseklik)
 
     # Pencere diger pencerelerin arkasinda kalmasin.
-    cv2.namedWindow(PENCERE)
+    # WINDOW_NORMAL: pencere kenarindan cekilerek ya da buyut dugmesiyle buyutulebilir,
+    # goruntu de onunla buyur. KEEPRATIO: goruntu sundurulmez, en/boy orani korunur.
+    # Goruntu yine 640x480 islenir, sadece gosterirken buyutulur.
+    cv2.namedWindow(PENCERE, cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
+    cv2.resizeWindow(PENCERE, genislik, yukseklik)
     cv2.setWindowProperty(PENCERE, cv2.WND_PROP_TOPMOST, 1)
     print("Hazir. Kamera penceresine tikla.  BOSLUK: kalibrasyon   M: ten maskesi   Q: cikis")
 
