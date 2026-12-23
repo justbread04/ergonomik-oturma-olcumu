@@ -61,5 +61,5 @@ def test_puan_sifirin_altina_inmez():
 
 
 def test_uzaklik():
-    # 640 piksellik görüntüde gözler 80 piksel arayken yaklaşık 44 cm
-    assert 40 < uzaklik_cm(yuz_yap(), 640) < 48
+    # 640 piksellik görüntüde gözler 80 piksel arayken yaklaşık 44 + 7 = 51 cm
+    assert 47 < uzaklik_cm(yuz_yap(), 640) < 55

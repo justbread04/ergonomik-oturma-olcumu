@@ -59,6 +59,15 @@ Boyun uzunluğu yüz yüksekliğine bölünür, böylece yalnızca ekrana yakla�
 
 Test sonucu (görünen boyun, kalibrasyona göre): dik oturma %125-140, hafif uzatma %104, kaplumbağa boyun %29-32.
 
+### Mesafe ve hareketsizlik uyarıları
+
+Bu uyarılar da puanı etkilemez. Sınırları `oturma/ayarlar.py` dosyasındadır.
+
+| Uyarı | Ne zaman çıkar? | Dayanak |
+|---|---|---|
+| Mesafe | Ekrana uzaklık 3 saniye boyunca 50 cm'den az kalırsa | [OSHA](https://www.osha.gov/etools/computer-workstations/components/monitors): 50-100 cm |
+| Hareketsizlik | 15 saniye aynı pozisyonda kalınırsa (deneme süresi, gerçek kullanımda uzatılmalı) | [OSHA](https://www.osha.gov/etools/computer-workstations/positions): pozisyonu sık değiştirmek |
+
 ### Sesli uyarılar
 
 Hatalı duruşta kırmızı şerit üstünde beyaz bir uyarı yazısı çıkar ve Windows'un Türkçe sesi (Microsoft Tolga) bu cümleyi okur:
@@ -71,16 +80,16 @@ Hatalı duruşta kırmızı şerit üstünde beyaz bir uyarı yazısı çıkar v
 | Çökme | Sandalyede aşağı kaydın, hadi dik otur. |
 | Yana kayma | Yana kaydın, ekranın ortasına geç. |
 | Kaplumbağa boyun | Boynunu öne uzatıyorsun, çeneni biraz geri çek. |
-| Duruş düzelince | Harika, böyle devam! |
+| Mesafe | Ekrana çok yakınsın, en az elli santim uzakta otur. |
+| Hareketsizlik | Uzun süredir kıpırdamadın, biraz hareket et. |
 
-- Uyarı ekranda ilk çıktığında okunur, ekranda kalmaya devam ederse en fazla 30 saniyede bir tekrarlanır.
-- Bir cümle bitmeden diğeri başlamaz.
-- Uyarıdan sonra duruş 2 saniye düzgün kalırsa "Harika, böyle devam!" denir.
+- Bozuk duruş 3 saniye sürmeden uyarı çıkmaz. Yazı ve ses aynı anda başlar. Uyarı ekranda kalırsa cümle 60 saniyede bir tekrar okunur.
+- İki uyarı birden varsa sırayla gelirler: ikincinin yazısı, ilk cümle bitince kendi sesiyle birlikte çıkar.
 - Cümleler `oturma/ayarlar.py` dosyasındadır. Sesler `sesler/` klasöründe hazır WAV dosyaları olarak gelir, bu yüzden Türkçe ses kurulu olmayan bir bilgisayarda da çalışır. Bir cümleyi değiştirirsen sesini yeniden üretmek için: `python araclar/sesleri_olustur.py` (Windows'ta Türkçe konuşma sesi gerekir).
 
 ### Ekrana uzaklık
 
-Ekranda ayrıca ekrana yaklaşık uzaklık cm olarak gösterilir. Bu değer ortalama göz arası mesafe (6,3 cm) ve tipik laptop kamera açısı (60°) varsayılarak hesaplanır, kesin bir ölçüm değildir.
+Ekranda ayrıca ekrana yaklaşık uzaklık cm olarak gösterilir. Bu değer ortalama göz arası mesafe (6,3 cm) ve tipik laptop kamera açısı (60°) varsayılarak hesaplanır, üstüne cetvelle bulunan 7 cm düzeltme eklenir (`UZAKLIK_DUZELTMESI`). Düzeltme bu bilgisayarın kamerasına göredir; kesin bir ölçüm değildir.
 
 ## Kurulum
 

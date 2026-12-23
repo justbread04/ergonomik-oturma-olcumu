@@ -6,7 +6,7 @@ Her karede yapılanlar:
     1. Yüzü bul              (oturma/yuz.py)
     2. Boynu ölç             (oturma/boyun.py)
     3. Duruşu değerlendir    (oturma/takip.py, oturma/puanlama.py)
-    4. Ekrana çiz, seslendir (oturma/ekran.py, oturma/ses.py)
+    4. Seslendir ve çiz      (oturma/ses.py, oturma/ekran.py)
 
 Ayarlar ve uyarı cümleleri: oturma/ayarlar.py
 """
@@ -18,7 +18,6 @@ import cv2
 from oturma.ayarlar import BEYAZ, SARI
 from oturma.boyun import boyun_olc
 from oturma.ekran import Ekran, puan_rengi
-from oturma.puanlama import uzaklik_cm
 from oturma.ses import Konusmaci
 from oturma.takip import DurusTakibi
 from oturma.yuz import YuzBulucu, kamera_ac, kare_oku
@@ -28,7 +27,7 @@ def main():
     kamera, genislik, yukseklik = kamera_ac()
     yuz_bulucu = YuzBulucu(genislik, yukseklik)
     ekran = Ekran(genislik, yukseklik)
-    takip = DurusTakibi()
+    takip = DurusTakibi(genislik)
     konusmaci = Konusmaci()
     maske_goster = False
     print("Hazır. Kamera penceresine tıkla.")
@@ -47,6 +46,10 @@ def main():
         kalibrasyonda = takip.kalibrasyonda
         durus = takip.guncelle(simdi, yuz, boyun)
 
+        # Seslendir: hangi cümlelerin ekranda yazacağına da konuşmacı karar verir,
+        # böylece yazı ve ses aynı anda başlar.
+        cumleler = konusmaci.guncelle(simdi, durus.uyarilar if durus is not None else [])
+
         # Çiz
         ekran.yeni_kare(kare)
         if boyun is not None:
@@ -54,20 +57,23 @@ def main():
             if maske_goster:
                 ekran.ten_maskesi(boyun.maske)
 
+        bilgi, bilgi_rengi = None, SARI
         if yuz is None:
-            ekran.bilgi("Yüz bulunamadı", SARI)
+            bilgi = "Yüz bulunamadı"
         elif kalibrasyonda:
             ekran.yuz(yuz, SARI)
-            ekran.bilgi("Dik otur, kıpırdama...", SARI)
+            bilgi = "Dik otur, kıpırdama..."
         elif durus is None:
             ekran.yuz(yuz, BEYAZ)
-            ekran.bilgi("Dik otur ve BOŞLUK tuşuna bas")
+            bilgi, bilgi_rengi = "Dik otur ve BOŞLUK tuşuna bas", BEYAZ
         else:
             ekran.yuz(yuz, puan_rengi(durus.puan))
-            ekran.panel(durus, uzaklik_cm(yuz, genislik))
-            ekran.uyarilar(durus.uyarilar)
-            konusmaci.guncelle(simdi, durus.uyarilar, durus.iyi)
+            ekran.panel(durus)
 
+        if cumleler:
+            ekran.uyarilar(cumleler)
+        elif bilgi is not None:
+            ekran.bilgi(bilgi, bilgi_rengi)
         if not konusmaci.acik:
             ekran.ses_kapali()
 

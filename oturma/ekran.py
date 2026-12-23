@@ -7,8 +7,8 @@ büyütülür, yazılar sonra yazılır; böylece pencere büyüyünce yazılar 
 import cv2
 import numpy as np
 
-from .ayarlar import (BEYAZ, BOYUN_UYARI_YUZDESI, CAMGOBEGI, KIRMIZI, KURALLAR, METINLER,
-                      PENCERE, SARI, UYARI_ZEMINI, YESIL)
+from .ayarlar import (BEYAZ, BOYUN_UYARI_YUZDESI, CAMGOBEGI, EN_AZ_UZAKLIK_CM, KIRMIZI, KURALLAR,
+                      METINLER, PENCERE, SARI, UYARI_ZEMINI, YESIL)
 
 SIYAH = (0, 0, 0)
 YAZI_TIPI = cv2.FontFace("sans")  # Türkçe karakterleri yazabilir (OpenCV 5 gerekir)
@@ -70,7 +70,7 @@ class Ekran:
         self.tuval[y1:y2, x1:x2] = cv2.cvtColor(kucuk, cv2.COLOR_GRAY2BGR)
         cv2.rectangle(self.tuval, (x1, y1), (x2, y2), BEYAZ, 1)
 
-    def panel(self, durus, cm):
+    def panel(self, durus):
         """Sol üstteki koyu panel: puan, kesintiler, uzaklık ve görünen boyun."""
         sol, sag = 22, 233
         renk = puan_rengi(durus.puan)
@@ -88,7 +88,8 @@ class Ekran:
             y += 26
 
         self.cizgi(sol, y - 12, sag, y - 12, (120, 120, 120), 1)
-        self.satir("Ekrana uzaklık", f"~{cm:.0f} cm", sol, sag, y + 12, BEYAZ)
+        self.satir("Ekrana uzaklık", f"~{durus.cm:.0f} cm", sol, sag, y + 12,
+                   KIRMIZI if durus.cm < EN_AZ_UZAKLIK_CM else BEYAZ)
         if durus.boyun_yuzde is None:
             deger, renk = "ölçülemiyor", SARI
         else:
@@ -97,7 +98,7 @@ class Ekran:
         self.satir("Görünen boyun", deger, sol, sag, y + 38, renk)
 
     def uyarilar(self, adlar):
-        """Uyarıları alttan yukarı, kırmızı şerit üstünde beyaz yazıyla gösterir."""
+        """Cümleleri alttan yukarı dizer: kırmızı şerit, beyaz yazı."""
         for sira, ad in enumerate(adlar):
             self.serit(METINLER[ad], sira, BEYAZ, UYARI_ZEMINI, 0.9)
 

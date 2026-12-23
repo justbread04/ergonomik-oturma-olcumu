@@ -41,7 +41,8 @@ METINLER = {
     "cokme": "Sandalyede aşağı kaydın, hadi dik otur.",
     "kayma": "Yana kaydın, ekranın ortasına geç.",
     "boyun_uzatma": "Boynunu öne uzatıyorsun, çeneni biraz geri çek.",
-    "iyi": "Harika, böyle devam!",
+    "mesafe": "Ekrana çok yakınsın, en az elli santim uzakta otur.",
+    "hareketsiz": "Uzun süredir kıpırdamadın, biraz hareket et.",
 }
 
 UYARI_PUANI = 80         # puan bunun altına inerse duruş bozuk sayılır
@@ -51,8 +52,17 @@ UYARI_GECIKMESI = 3.0    # duruş bu kadar saniye bozuk kalırsa uyarı çıkar
 # 21 Aralık testi: dik oturma %125-140, hafif uzatma %104, kaplumbağa boyun %29-32.
 BOYUN_UYARI_YUZDESI = 60
 
-SES_TEKRAR_SURESI = 30.0  # ekranda kalan uyarı en erken kaç saniyede bir tekrar okunur
-OVGU_SURESI = 2.0         # uyarıdan sonra kaç saniye düzgün durunca övgü gelir
+EN_AZ_UZAKLIK_CM = 50     # OSHA önerisi: göz ile ekran arası 50-100 cm
+
+# Bu kadar saniye aynı pozisyonda kalınca uyarı çıkar. 15 saniye DENEME içindir;
+# gerçek kullanımda örneğin 20 * 60 (20 dakika) yapılabilir.
+HAREKETSIZLIK_SURESI = 15.0
+# Yüz bu kadar yer değiştirir / büyür (yüz boyutuna oran) ya da dönerse (derece) hareket sayılır.
+# 21 Aralık testinde dik otururken en fazla %8 ve 4-5 derece oynama görüldü.
+HAREKET_ORANI = 0.12
+HAREKET_ACISI = 7.0
+
+SES_TEKRAR_SURESI = 60.0  # ekranda kalan uyarı kaç saniyede bir tekrar okunur
 
 # --- Kalibrasyon ve ölçüm --------------------------------------------------------
 
@@ -64,6 +74,7 @@ YUMUSATMA = 0.2           # 0-1 arası: küçükse puan daha sakin, büyükse da
 # Ekrana uzaklık (cm) tahmini için ortalama değerler; sonuç yaklaşıktır.
 GOZLER_ARASI_CM = 6.3     # yetişkinlerde iki göz bebeği arası
 KAMERA_YATAY_ACI = 60.0   # laptop kameralarının tipik görüş açısı (derece)
+UZAKLIK_DUZELTMESI = 7.0  # cm. Cetvelle ölçünce program 7 cm eksik gösterdi, fark burada eklenir
 
 # --- Görünüm ---------------------------------------------------------------------
 

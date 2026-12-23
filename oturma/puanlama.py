@@ -7,7 +7,7 @@ import math
 
 import numpy as np
 
-from .ayarlar import GOZLER_ARASI_CM, KAMERA_YATAY_ACI, KURALLAR
+from .ayarlar import GOZLER_ARASI_CM, KAMERA_YATAY_ACI, KURALLAR, UZAKLIK_DUZELTMESI
 
 # yuzu_olc'un döndürdüğü 5 sayının adları
 OLCUM_ADLARI = ["merkez_x", "merkez_y", "yuz_boyutu", "goz_acisi", "burun_orani"]
@@ -59,7 +59,9 @@ def uzaklik_cm(yuz, goruntu_genisligi):
     """Ekrana yaklaşık uzaklık. İğne deliği kamera modeli:
 
     uzaklık = odak uzaklığı * gerçek boyut / görüntüdeki boyut
+
+    Sonuca, cetvelle bulunan UZAKLIK_DUZELTMESI eklenir.
     """
     goz_piksel = math.dist(yuz.goz1, yuz.goz2)
     odak_piksel = (goruntu_genisligi / 2) / math.tan(math.radians(KAMERA_YATAY_ACI / 2))
-    return odak_piksel * GOZLER_ARASI_CM / max(goz_piksel, 1e-6)
+    return odak_piksel * GOZLER_ARASI_CM / max(goz_piksel, 1e-6) + UZAKLIK_DUZELTMESI
