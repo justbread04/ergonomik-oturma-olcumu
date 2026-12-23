@@ -9,18 +9,24 @@ aşağı gelir, önden bakınca görünen boyun kısalır. Bu dosya o kısalmay�
 3. Eşikleme         : çenenin altındaki şeritte rengi örneğe yakın pikseller "ten" olur.
 4. Morfoloji        : açma küçük gürültüleri siler, kapama küçük delikleri doldurur.
 5. Satır tarama     : aşağı inilerek boynun bittiği yer (yaka) bulunur.
+6. Sakinleştirme    : son karelerin ortancası alınır, çizgi titremez.
 """
 
+from collections import deque
 from dataclasses import dataclass
 
 import cv2
 import numpy as np
+
+from .ayarlar import YUMUSATMA
 
 ARAMA_DERINLIGI = 1.5       # çenenin altında yüz yüksekliğinin kaç katı kadar aranır
 SERIT_GENISLIGI = 0.4       # aranan şeridin genişliği (yüz genişliğine oran)
 SATIR_ESIGI = 0.5           # satırın en az bu kadarı ten ise satır "ten" sayılır
 BOSLUK_ORANI = 0.08         # çene gölgesi gibi kısa kesintiler atlanır (yüz yüksekliğine oran)
 EN_KARANLIK = 40            # bundan karanlık piksellerde renk bilgisi güvenilmez
+ORTANCA_KARE = 15           # uzunluk son kaç karenin ortancası (15 kare = yarım saniye)
+TEN_YUMUSATMA = 0.05        # ten rengi ne kadar hızlı güncellenir (0-1)
 TOLERANS_ARALIGI = (8, 20)  # Cr/Cb'de ten renginden izin verilen en az ve en çok sapma
 
 
@@ -33,30 +39,61 @@ class Boyun:
     maske: np.ndarray  # şeridin ten maskesi (beyaz = ten)
 
 
-def boyun_olc(kare, yuz):
-    """Boynu ölçer, ölçemezse None döndürür. Kareye bir şey çizilmeden önce çağrılmalı."""
-    if yuz.w <= 0 or yuz.h <= 0:
-        return None
-    bulanik = cv2.GaussianBlur(kare, (5, 5), 0)  # tek tek piksellerdeki gürültüyü azaltır
-    ycrcb = cv2.cvtColor(bulanik, cv2.COLOR_BGR2YCrCb)
+class BoyunOlcer:
+    """Boynu her karede ölçer ve çizginin titremesini azaltır.
 
-    ten = _ten_rengi(ycrcb, yuz)
-    if ten is None:
-        return None
+    - Ten rengi her karede sıfırdan seçilmez, yavaş yavaş güncellenir.
+    - Uzunluk olarak son ORTANCA_KARE ölçümün ortancası alınır: tek tük hatalı kareler atılır.
+    - Kalan küçük oynamalar üstel ortalamayla yumuşatılır.
+    """
 
-    # Aranacak şerit: çenenin (yüz kutusunun alt kenarı) hemen altı, ağız hizası.
-    yukseklik, genislik = kare.shape[:2]
-    orta = yuz.agiz_ortasi[0]
-    yari = SERIT_GENISLIGI / 2 * yuz.w
-    cene = yuz.y + yuz.h
-    x1, x2 = int(max(0, orta - yari)), int(min(genislik, orta + yari))
-    ust, alt = int(max(0, cene)), int(min(yukseklik, cene + ARAMA_DERINLIGI * yuz.h))
-    if alt - ust < 5 or x2 - x1 < 5:
-        return None
+    def __init__(self):
+        self.sifirla()
 
-    maske = _ten_maskesi(ycrcb[ust:alt, x1:x2], *ten)
-    uzunluk = _boyun_uzunlugu(maske, en_fazla_bosluk=max(3, int(BOSLUK_ORANI * yuz.h)))
-    return Boyun(uzunluk / yuz.h, (x1 + x2) // 2, ust, ust + uzunluk, maske)
+    def sifirla(self):
+        self.ten = None    # (renk, tolerans)
+        self.oranlar = deque(maxlen=ORTANCA_KARE)
+        self.cizgi = None  # yumuşatılmış [oran, x, çene satırı, yüz yüksekliği]
+
+    def olc(self, kare, yuz):
+        """Boynu ölçer, ölçemezse None döndürür. Kareye bir şey çizilmeden önce çağrılmalı."""
+        if yuz is None:
+            self.sifirla()
+            return None
+        if yuz.w <= 0 or yuz.h <= 0:
+            return None
+        bulanik = cv2.GaussianBlur(kare, (5, 5), 0)  # tek tek piksellerdeki gürültüyü azaltır
+        ycrcb = cv2.cvtColor(bulanik, cv2.COLOR_BGR2YCrCb)
+
+        ten = _ten_rengi(ycrcb, yuz)
+        if ten is not None:
+            self.ten = yumusat(self.ten, np.array(ten), TEN_YUMUSATMA)
+        if self.ten is None:
+            return None
+
+        # Aranacak şerit: çenenin (yüz kutusunun alt kenarı) hemen altı, ağız hizası.
+        yukseklik, genislik = kare.shape[:2]
+        orta = yuz.agiz_ortasi[0]
+        yari = SERIT_GENISLIGI / 2 * yuz.w
+        cene = yuz.y + yuz.h
+        x1, x2 = int(max(0, orta - yari)), int(min(genislik, orta + yari))
+        ust, alt = int(max(0, cene)), int(min(yukseklik, cene + ARAMA_DERINLIGI * yuz.h))
+        if alt - ust < 5 or x2 - x1 < 5:
+            return None
+
+        maske = _ten_maskesi(ycrcb[ust:alt, x1:x2], *self.ten)
+        uzunluk = _boyun_uzunlugu(maske, en_fazla_bosluk=max(3, int(BOSLUK_ORANI * yuz.h)))
+        self.oranlar.append(uzunluk / yuz.h)
+
+        yeni = np.array([np.median(self.oranlar), (x1 + x2) / 2, ust, yuz.h])
+        self.cizgi = yumusat(self.cizgi, yeni, YUMUSATMA)
+        oran, x, ust, yuz_boyu = self.cizgi
+        return Boyun(float(oran), round(x), round(ust), round(ust + oran * yuz_boyu), maske)
+
+
+def yumusat(eski, yeni, hiz):
+    """Üstel ortalama: hiz 0.2 ise yeni değerin %20'si + eskinin %80'i."""
+    return yeni if eski is None else hiz * yeni + (1 - hiz) * eski
 
 
 def _ten_rengi(ycrcb, yuz):

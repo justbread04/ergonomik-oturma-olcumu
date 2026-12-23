@@ -3,7 +3,7 @@
 import cv2
 import numpy as np
 
-from oturma.boyun import boyun_olc
+from oturma.boyun import BoyunOlcer
 from oturma.yuz import Yuz
 
 TEN, MAVI_DUVAR, YESIL_TISORT = (120, 160, 210), (200, 120, 60), (60, 140, 60)  # BGR
@@ -24,7 +24,7 @@ def sahne(boyun_boyu, golge=False):
 
 
 def olc(kare, olcek=1.0):
-    return boyun_olc(kare, Yuz.sayilardan(YUZ_SAYILARI * olcek))
+    return BoyunOlcer().olc(kare, Yuz.sayilardan(YUZ_SAYILARI * olcek))
 
 
 def uzunluk(kare):
@@ -48,3 +48,18 @@ def test_cene_golgesi_atlanir():
 def test_ekrana_yaklasmak_orani_degistirmez():
     buyuk = cv2.resize(sahne(80), None, fx=1.2, fy=1.2)[:480, :640]
     assert abs(olc(buyuk, 1.2).oran - olc(sahne(80)).oran) < 0.05
+
+
+def test_tek_hatali_kare_cizgiyi_oynatmaz():
+    olcer, yuz = BoyunOlcer(), Yuz.sayilardan(YUZ_SAYILARI)
+    boylar = [olcer.olc(sahne(20 if i == 20 else 80), yuz).oran for i in range(40)]
+    assert max(boylar) - min(boylar) < 0.01
+
+
+def test_gercek_kisalma_bir_saniyede_yakalanir():
+    olcer, yuz = BoyunOlcer(), Yuz.sayilardan(YUZ_SAYILARI)
+    for _ in range(30):
+        olcer.olc(sahne(80), yuz)
+    for _ in range(30):
+        boyun = olcer.olc(sahne(20), yuz)
+    assert abs(boyun.oran - 20 / 200) < 0.05

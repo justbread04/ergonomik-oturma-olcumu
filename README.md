@@ -54,6 +54,7 @@ Kamera boynu yandan göremez. Ama boyun öne uzatıldığında çene öne ve aş
 3. Çenenin altındaki şerit eşiklenerek ten maskesi çıkarılır.
 4. Maske morfolojik açma ve kapama ile temizlenir.
 5. Satır satır aşağı inilerek boynun bittiği yer (yaka) bulunur.
+6. Son 15 karenin ortancası alınır ve sonuç yumuşatılır, böylece mavi çizgi titremez.
 
 Boyun uzunluğu yüz yüksekliğine bölünür, böylece yalnızca ekrana yaklaşmak ölçümü değiştirmez. Görünen boyun, kalibrasyondakinin %60'ının altına inip 3 saniye orada kalırsa ekranda ayrı bir uyarı çıkar. Bu uyarı puanı etkilemez.
 

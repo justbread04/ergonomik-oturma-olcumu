@@ -19,7 +19,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # oturma klasörünü bulmak için
 
 from oturma.ayarlar import BEYAZ, EN_AZ_ORNEK, KIRMIZI, KURALLAR, OLCUM_KLASORU, SARI, YESIL
-from oturma.boyun import boyun_olc
+from oturma.boyun import BoyunOlcer
 from oturma.ekran import Ekran
 from oturma.puanlama import OLCUM_ADLARI, hatalari_bul, puanla, uzaklik_cm, yuzu_olc
 from oturma.takip import boyun_referansi
@@ -86,6 +86,7 @@ def kayitlari_topla(adimlar):
     """Adımları oynatır. {adım adı: [(zaman, yüz, boyun oranı, uzaklık)]}; iptalde None."""
     kamera, genislik, yukseklik = kamera_ac()
     yuz_bulucu = YuzBulucu(genislik, yukseklik)
+    boyun_olcer = BoyunOlcer()
     ekran = Ekran(genislik, yukseklik)
     toplam_sure = sum(HAZIRLIK + sure for _, _, sure in adimlar)
     print(f"Test başlıyor: {len(adimlar)} adım, yaklaşık {toplam_sure:.0f} saniye.")
@@ -101,7 +102,7 @@ def kayitlari_topla(adimlar):
                 if kare is None:
                     sys.exit("Kameradan görüntü gelmedi.")
                 yuz = yuz_bulucu.bul(kare)
-                boyun = boyun_olc(kare, yuz) if yuz is not None else None
+                boyun = boyun_olcer.olc(kare, yuz)
                 kaydediyor = gecen >= HAZIRLIK
                 if kaydediyor and yuz is not None:
                     kayitlar[adim].append((time.monotonic() - test_basi, yuz,

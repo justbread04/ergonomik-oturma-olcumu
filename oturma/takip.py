@@ -10,6 +10,7 @@ import numpy as np
 from .ayarlar import (BOYUN_UYARI_YUZDESI, EN_AZ_ORNEK, EN_AZ_UZAKLIK_CM, EN_KISA_BOYUN,
                       HAREKET_ACISI, HAREKET_ORANI, HAREKETSIZLIK_SURESI, KALIBRASYON_SURESI,
                       KURALLAR, UYARI_GECIKMESI, UYARI_PUANI, YUMUSATMA)
+from .boyun import yumusat
 from .puanlama import hatalari_bul, puanla, uzaklik_cm, yuzu_olc
 
 
@@ -81,10 +82,10 @@ class DurusTakibi:
             self._sifirla()
         else:
             olcum = yuzu_olc(yuz)
-            self.olcum = _yumusat(self.olcum, olcum)
-            self.cm = _yumusat(self.cm, uzaklik_cm(yuz, self.goruntu_genisligi))
+            self.olcum = yumusat(self.olcum, olcum, YUMUSATMA)
+            self.cm = yumusat(self.cm, uzaklik_cm(yuz, self.goruntu_genisligi), YUMUSATMA)
             if boyun is not None:
-                self.boyun = _yumusat(self.boyun, boyun.oran)
+                self.boyun = boyun.oran  # BoyunOlcer zaten yumuşattı
 
             if self.kalibrasyonda:
                 self.ornekler.append(olcum)
@@ -174,8 +175,3 @@ def boyun_referansi(oranlar):
     if len(oranlar) < EN_AZ_ORNEK or np.median(oranlar) < EN_KISA_BOYUN:
         return None
     return float(np.median(oranlar))
-
-
-def _yumusat(eski, yeni):
-    """Üstel ortalama: yeni ölçümün %20'si + eskinin %80'i. Puanın titremesini azaltır."""
-    return yeni if eski is None else YUMUSATMA * yeni + (1 - YUMUSATMA) * eski

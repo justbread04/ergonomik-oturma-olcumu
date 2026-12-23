@@ -16,7 +16,7 @@ import time
 import cv2
 
 from oturma.ayarlar import BEYAZ, SARI
-from oturma.boyun import boyun_olc
+from oturma.boyun import BoyunOlcer
 from oturma.ekran import Ekran, puan_rengi
 from oturma.ses import Konusmaci
 from oturma.takip import DurusTakibi
@@ -26,6 +26,7 @@ from oturma.yuz import YuzBulucu, kamera_ac, kare_oku
 def main():
     kamera, genislik, yukseklik = kamera_ac()
     yuz_bulucu = YuzBulucu(genislik, yukseklik)
+    boyun_olcer = BoyunOlcer()
     ekran = Ekran(genislik, yukseklik)
     takip = DurusTakibi(genislik)
     konusmaci = Konusmaci()
@@ -42,7 +43,7 @@ def main():
 
         # Ölç
         yuz = yuz_bulucu.bul(kare)
-        boyun = boyun_olc(kare, yuz) if yuz is not None else None
+        boyun = boyun_olcer.olc(kare, yuz)
         kalibrasyonda = takip.kalibrasyonda
         durus = takip.guncelle(simdi, yuz, boyun)
 
