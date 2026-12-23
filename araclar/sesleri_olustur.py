@@ -1,11 +1,9 @@
-"""uyarilar.py'deki metinleri Windows'un Turkce sesiyle (Microsoft Tolga) WAV dosyasina cevirir.
+"""Uyarı cümlelerini Windows'un Türkçe sesiyle (Microsoft Tolga) WAV dosyasına çevirir.
 
-Calistir: python sesleri_olustur.py
+    python araclar/sesleri_olustur.py
 
-Sadece metinler degisince bir kez calistirilir. Uretilen dosyalar sesler/ klasorune yazilir
-ve projeyle birlikte tasinir; boylece program, Turkce ses kurulu olmayan bir bilgisayarda
-bile konusur. Ses uretimi Windows'un kendi konusma motoruyla (PowerShell uzerinden)
-yapilir, internet ya da ek kutuphane gerekmez.
+Sadece oturma/ayarlar.py'deki METINLER değişince bir kez çalıştırılır. Dosyalar sesler/
+klasörüne yazılır; program çalışırken Türkçe ses kurulu olması gerekmez.
 """
 
 import json
@@ -15,9 +13,11 @@ import tempfile
 import wave
 from pathlib import Path
 
-from uyarilar import METINLER
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # oturma klasörünü bulmak için
 
-KLASOR = Path(__file__).parent / "sesler"
+from oturma.ayarlar import METINLER, SES_KLASORU
+
+# Windows'un konuşma motoruna PowerShell üzerinden ulaşılır; internet gerekmez.
 
 POWERSHELL_KODU = r"""
 param([string]$GirdiDosyasi, [string]$Klasor)
@@ -36,7 +36,7 @@ function Bekle($islem, [Type]$tur) {
 $sentez = New-Object Windows.Media.SpeechSynthesis.SpeechSynthesizer
 $ses = [Windows.Media.SpeechSynthesis.SpeechSynthesizer]::AllVoices |
     Where-Object { $_.Language -eq 'tr-TR' } | Select-Object -First 1
-if ($null -eq $ses) { Write-Error 'Turkce ses bulunamadi (Ayarlar > Saat ve dil > Konusma).' }
+if ($null -eq $ses) { Write-Error 'Türkçe ses bulunamadı (Ayarlar > Zaman ve dil > Konuşma).' }
 $sentez.Voice = $ses
 $metinler = [IO.File]::ReadAllText($GirdiDosyasi, [Text.Encoding]::UTF8) | ConvertFrom-Json
 foreach ($ozellik in $metinler.PSObject.Properties) {
@@ -54,23 +54,23 @@ Write-Output ('Ses: ' + $ses.DisplayName)
 
 def main():
     if sys.platform != "win32":
-        sys.exit("Ses uretimi sadece Windows'ta calisir.")
-    KLASOR.mkdir(exist_ok=True)
+        sys.exit("Ses üretimi sadece Windows'ta çalışır.")
+    SES_KLASORU.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as gecici:
         betik = Path(gecici) / "ses_uret.ps1"
         girdi = Path(gecici) / "metinler.json"
-        # PowerShell 5.1, BOM'lu UTF-8 betikte Turkce karakterleri dogru okur.
+        # PowerShell 5.1, Türkçe karakterleri ancak BOM'lu UTF-8 dosyada doğru okur.
         betik.write_text(POWERSHELL_KODU, encoding="utf-8-sig")
         girdi.write_text(json.dumps(METINLER, ensure_ascii=False), encoding="utf-8")
         sonuc = subprocess.run(
             ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(betik),
-             str(girdi), str(KLASOR)],
+             str(girdi), str(SES_KLASORU)],
             capture_output=True, text=True, encoding="utf-8", errors="replace")
     if sonuc.returncode != 0:
-        sys.exit("Ses uretilemedi:\n" + sonuc.stderr.strip())
+        sys.exit("Ses üretilemedi:\n" + sonuc.stderr.strip())
     print(sonuc.stdout.strip())
     for ad, metin in METINLER.items():
-        with wave.open(str(KLASOR / f"{ad}.wav")) as dosya:
+        with wave.open(str(SES_KLASORU / f"{ad}.wav")) as dosya:
             sure = dosya.getnframes() / dosya.getframerate()
         print(f"  {ad + '.wav':18s} {sure:4.1f} sn  {metin}")
 

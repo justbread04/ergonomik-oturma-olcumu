@@ -2,6 +2,32 @@
 
 Bilgisayar başındaki oturuşu laptop kamerasıyla izleyip 100 üzerinden anlık puanlayan bir görüntü işleme projesi. Python ve OpenCV ile yazıldı.
 
+## Dosya düzeni
+
+```
+main.py                         Programın başladığı yer: ölç, çiz, seslendir döngüsü
+Ergonomik_Oturma_Olcumu.bat     Çift tıklayınca programı açar
+
+oturma/                         Programın parçaları
+    ayarlar.py                  Bütün ayarlar: puanlar, süreler, renkler, uyarı cümleleri
+    yuz.py                      Kamera ve yüz tespiti
+    puanlama.py                 Yüzün konumundan puan hesabı
+    boyun.py                    Ten rengi segmentasyonuyla boyun ölçümü
+    takip.py                    Kalibrasyon, titreme azaltma, uyarı kararı
+    ekran.py                    Pencere, panel ve yazılar
+    ses.py                      Sesli uyarılar
+
+araclar/                        Ara sıra çalıştırılan yardımcılar
+    durus_testi.py              Rehberli duruş testi
+    sesleri_olustur.py          Uyarı cümlelerinden ses dosyası üretir
+
+testler/                        Birim testleri (kamera gerekmez)
+model/                          YuNet yüz modeli ve lisansı
+sesler/                         Hazır ses dosyaları
+```
+
+Kodu okumaya `main.py` ile başla; her adımda hangi dosyanın kullanıldığı en üstte yazıyor.
+
 ## Nasıl çalışır?
 
 1. OpenCV'nin yüz dedektörü (YuNet) yüzü, gözleri, burnu ve ağız köşelerini bulur.
@@ -21,7 +47,7 @@ Puanlama boyun ağırlıklıdır: 100 puanın 75'i boyunla ilgili ölçümlerden
 
 ### Kaplumbağa boyun uyarısı
 
-Kamera boynu yandan göremez. Ama boyun öne uzatıldığında çene öne ve aşağı gelir, önden bakınca çenenin altında görünen boyun kısalır. `boyun.py` bunu klasik görüntü işlemeyle ölçer:
+Kamera boynu yandan göremez. Ama boyun öne uzatıldığında çene öne ve aşağı gelir, önden bakınca çenenin altında görünen boyun kısalır. `oturma/boyun.py` bunu klasik görüntü işlemeyle ölçer:
 
 1. Yüzün ortasından ten rengi örneği alınır.
 2. Görüntü YCrCb renk uzayına çevrilir. Ten kararı ışıktan az etkilenen Cr ve Cb kanallarıyla verilir.
@@ -35,7 +61,7 @@ Test sonucu (görünen boyun, kalibrasyona göre): dik oturma %125-140, hafif uz
 
 ### Sesli uyarılar
 
-Hatalı duruşta kırmızı uyarı yazısı çıkar ve Windows'un Türkçe sesi (Microsoft Tolga) bu cümleyi okur:
+Hatalı duruşta kırmızı şerit üstünde beyaz bir uyarı yazısı çıkar ve Windows'un Türkçe sesi (Microsoft Tolga) bu cümleyi okur:
 
 | Hata | Cümle |
 |---|---|
@@ -50,7 +76,7 @@ Hatalı duruşta kırmızı uyarı yazısı çıkar ve Windows'un Türkçe sesi 
 - Uyarı ekranda ilk çıktığında okunur, ekranda kalmaya devam ederse en fazla 30 saniyede bir tekrarlanır.
 - Bir cümle bitmeden diğeri başlamaz.
 - Uyarıdan sonra duruş 2 saniye düzgün kalırsa "Harika, böyle devam!" denir.
-- Cümleler `uyarilar.py` dosyasındadır. Sesler `sesler/` klasöründe hazır WAV dosyaları olarak gelir, bu yüzden Türkçe ses kurulu olmayan bir bilgisayarda da çalışır. Bir cümleyi değiştirirsen sesini yeniden üretmek için: `python sesleri_olustur.py` (Windows'ta Türkçe konuşma sesi gerekir).
+- Cümleler `oturma/ayarlar.py` dosyasındadır. Sesler `sesler/` klasöründe hazır WAV dosyaları olarak gelir, bu yüzden Türkçe ses kurulu olmayan bir bilgisayarda da çalışır. Bir cümleyi değiştirirsen sesini yeniden üretmek için: `python araclar/sesleri_olustur.py` (Windows'ta Türkçe konuşma sesi gerekir).
 
 ### Ekrana uzaklık
 
@@ -62,7 +88,7 @@ Ekranda ayrıca ekrana yaklaşık uzaklık cm olarak gösterilir. Bu değer orta
 pip install -r requirements.txt
 ```
 
-Yüz modeli `face_detection_yunet_2023mar.onnx` depoyla birlikte gelir, ayrıca indirmeye gerek yok. Model [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) projesinden alınmıştır ve MIT lisanslıdır (`YUNET_LICENSE.txt`).
+Yüz modeli `model/face_detection_yunet_2023mar.onnx` depoyla birlikte gelir, ayrıca indirmeye gerek yok. Model [OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) projesinden alınmıştır ve MIT lisanslıdır (`model/YUNET_LICENSE.txt`).
 
 ## Kullanım
 
@@ -81,10 +107,10 @@ Pencere kenarından çekilerek ya da büyüt düğmesiyle büyütülebilir, gör
 
 ## Testler
 
-- `python durus_testi.py`: Rehberli duruş testi. Sırayla 13 duruş istenir, ölçümler `testler/` klasörüne CSV olarak kaydedilir (görüntü kaydedilmez).
-- `python durus_testi.py boyun`: Yalnızca kaplumbağa boyun testi (7 adım).
-- `python test_puanlama.py`, `python test_boyun.py` ve `python test_ses.py`: Kamera olmadan, uydurma verilerle birim testleri.
-- `python ses.py`: Bütün uyarı cümlelerini sırayla okur (hoparlör denemesi).
+- `python testler/calistir.py`: Bütün birim testleri. Kamera olmadan, uydurma verilerle çalışır.
+- `python araclar/durus_testi.py`: Rehberli duruş testi. Sırayla 13 duruş istenir, ölçümler `olcumler/` klasörüne CSV olarak kaydedilir (görüntü kaydedilmez).
+- `python araclar/durus_testi.py boyun`: Yalnızca kaplumbağa boyun testi (7 adım).
+- `python -m oturma.ses`: Bütün uyarı cümlelerini sırayla okur (hoparlör denemesi).
 
 ## Sınırlar
 
@@ -92,5 +118,5 @@ Pencere kenarından çekilerek ya da büyüt düğmesiyle büyütülebilir, gör
 - Puan, kişinin kendi kalibrasyonuna göredir. Tıbbi bir ölçüm değildir.
 - Kamera açısı ya da oturma yeri değişirse yeniden kalibrasyon gerekir.
 - Sesli uyarılar yalnızca Windows'ta çalışır, diğer sistemlerde program sessiz çalışır.
-- Ekrandaki Türkçe karakterler OpenCV 5 gerektirir.
+- OpenCV 5 gerekir (Türkçe ekran yazıları için).
 - Boyun ölçümü ten rengine dayanır. Ten rengine yakın renkte kıyafet, balıkçı yaka, atkı, sakal ya da boynu örten saç ölçümü bozabilir. Boyun kalibrasyonda görünmezse uyarı kendiliğinden kapanır.

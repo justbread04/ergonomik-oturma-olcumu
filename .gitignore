@@ -3,3 +3,6 @@ __pycache__/
 .venv/
 .vscode/
 .idea/
+
+# Durus testi sonuclari (kisisel olcumler)
+olcumler/
