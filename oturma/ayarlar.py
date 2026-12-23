@@ -32,17 +32,17 @@ KURALLAR = {
 
 # --- Uyarılar --------------------------------------------------------------------
 
-# Ekranda yazan ve sesli okunan cümleler. Bir cümleyi değiştirirsen sesini de yenile:
-#     python araclar/sesleri_olustur.py
+# Ekranda yazan ve sesli okunan cümleler. Her cümlenin kaydı sesler/<ad>.wav dosyasıdır.
+# Bir cümleyi değiştirirsen aynı adla yeni bir WAV kaydı da koy.
 METINLER = {
-    "yaklasma": "Hey, ekrana çok yaklaştın. Biraz geri çekilir misin?",
-    "one_egilme": "Başını biraz kaldır, boynun öne eğildi.",
-    "egim": "Başın yana eğildi, boynunu dikleştir.",
-    "cokme": "Sandalyede aşağı kaydın, hadi dik otur.",
-    "kayma": "Yana kaydın, ekranın ortasına geç.",
-    "boyun_uzatma": "Boynunu öne uzatıyorsun, çeneni biraz geri çek.",
-    "mesafe": "Ekrana çok yakınsın, en az elli santim uzakta otur.",
-    "hareketsiz": "Uzun süredir kıpırdamadın, biraz hareket et.",
+    "yaklasma": "Ekrana biraz daldın galiba, şöyle rahatça geriye yaslan istersen.",
+    "one_egilme": "Başını azıcık kaldıralım mı? Boynun rahatlasın.",
+    "egim": "Başın hafif yana kaymış, bir düzeltelim mi?",
+    "cokme": "Sandalyede biraz aşağı kaymışsın, gel şöyle bir toparlanalım.",
+    "kayma": "Biraz kenarda kaldın, ortaya doğru gelsene.",
+    "boyun_uzatma": "Boynun yine öne uzamış, çeneni hafifçe geri alıver.",
+    "mesafe": "Gözlerin yorulmasın, ekrandan birazcık uzaklaşalım mı?",
+    "hareketsiz": "Epeydir hiç kıpırdamadın, şöyle bir esneyelim mi?",
 }
 
 UYARI_PUANI = 80         # puan bunun altına inerse duruş bozuk sayılır

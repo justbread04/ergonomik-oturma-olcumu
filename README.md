@@ -19,11 +19,10 @@ oturma/                         Programın parçaları
 
 araclar/                        Ara sıra çalıştırılan yardımcılar
     durus_testi.py              Rehberli duruş testi
-    sesleri_olustur.py          Uyarı cümlelerinden ses dosyası üretir
 
 testler/                        Birim testleri (kamera gerekmez)
 model/                          YuNet yüz modeli ve lisansı
-sesler/                         Hazır ses dosyaları
+sesler/                         Uyarı cümlelerinin ses kayıtları (WAV)
 ```
 
 Kodu okumaya `main.py` ile başla; her adımda hangi dosyanın kullanıldığı en üstte yazıyor.
@@ -71,22 +70,22 @@ Bu uyarılar da puanı etkilemez. Sınırları `oturma/ayarlar.py` dosyasındad�
 
 ### Sesli uyarılar
 
-Hatalı duruşta kırmızı şerit üstünde beyaz bir uyarı yazısı çıkar ve Windows'un Türkçe sesi (Microsoft Tolga) bu cümleyi okur:
+Hatalı duruşta kırmızı şerit üstünde beyaz bir uyarı yazısı çıkar ve aynı anda bu cümlenin ses kaydı çalınır:
 
 | Hata | Cümle |
 |---|---|
-| Ekrana mesafe | Hey, ekrana çok yaklaştın. Biraz geri çekilir misin? |
-| Boyun öne eğik | Başını biraz kaldır, boynun öne eğildi. |
-| Boyun yana eğik | Başın yana eğildi, boynunu dikleştir. |
-| Çökme | Sandalyede aşağı kaydın, hadi dik otur. |
-| Yana kayma | Yana kaydın, ekranın ortasına geç. |
-| Kaplumbağa boyun | Boynunu öne uzatıyorsun, çeneni biraz geri çek. |
-| Mesafe | Ekrana çok yakınsın, en az elli santim uzakta otur. |
-| Hareketsizlik | Uzun süredir kıpırdamadın, biraz hareket et. |
+| Ekrana mesafe | Ekrana biraz daldın galiba, şöyle rahatça geriye yaslan istersen. |
+| Boyun öne eğik | Başını azıcık kaldıralım mı? Boynun rahatlasın. |
+| Boyun yana eğik | Başın hafif yana kaymış, bir düzeltelim mi? |
+| Çökme | Sandalyede biraz aşağı kaymışsın, gel şöyle bir toparlanalım. |
+| Yana kayma | Biraz kenarda kaldın, ortaya doğru gelsene. |
+| Kaplumbağa boyun | Boynun yine öne uzamış, çeneni hafifçe geri alıver. |
+| Mesafe | Gözlerin yorulmasın, ekrandan birazcık uzaklaşalım mı? |
+| Hareketsizlik | Epeydir hiç kıpırdamadın, şöyle bir esneyelim mi? |
 
 - Bozuk duruş 3 saniye sürmeden uyarı çıkmaz. Yazı ve ses aynı anda başlar. Uyarı ekranda kalırsa cümle 60 saniyede bir tekrar okunur.
 - İki uyarı birden varsa sırayla gelirler: ikincinin yazısı, ilk cümle bitince kendi sesiyle birlikte çıkar.
-- Cümleler `oturma/ayarlar.py` dosyasındadır. Sesler `sesler/` klasöründe hazır WAV dosyaları olarak gelir, bu yüzden Türkçe ses kurulu olmayan bir bilgisayarda da çalışır. Bir cümleyi değiştirirsen sesini yeniden üretmek için: `python araclar/sesleri_olustur.py` (Windows'ta Türkçe konuşma sesi gerekir).
+- Cümleler `oturma/ayarlar.py` dosyasındadır. Her cümlenin kaydı `sesler/` klasöründe aynı adla durur (örneğin `yaklasma.wav`), bu yüzden internet ya da kurulu bir Türkçe ses gerekmez. Bir cümleyi değiştirirsen aynı adla yeni bir WAV kaydı da koymalısın.
 
 ### Ekrana uzaklık
 

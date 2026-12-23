@@ -123,7 +123,7 @@ class DurusTakibi:
         if self.boyun_kronometresi.uyari_zamani(boyun_kisa, simdi):
             uyarilar.append("boyun_uzatma")
 
-        # Ekrana 50 cm'den yakın. "Ekrana çok yaklaştın" zaten yazıyorsa tekrar söylenmez.
+        # Ekrana 50 cm'den yakın. Ekrana yaklaşma uyarısı zaten yazıyorsa tekrar söylenmez.
         cok_yakin = self.cm < EN_AZ_UZAKLIK_CM
         if self.mesafe_kronometresi.uyari_zamani(cok_yakin, simdi) and "yaklasma" not in uyarilar:
             uyarilar.append("mesafe")
