@@ -17,10 +17,6 @@ oturma/                         Programın parçaları
     ekran.py                    Pencere, panel ve yazılar
     ses.py                      Sesli uyarılar
 
-araclar/                        Ara sıra çalıştırılan yardımcılar
-    durus_testi.py              Rehberli duruş testi
-
-testler/                        Birim testleri (kamera gerekmez)
 model/                          YuNet yüz modeli ve lisansı
 sesler/                         Uyarı cümlelerinin ses kayıtları (WAV)
 ```
@@ -114,12 +110,7 @@ python main.py
 
 Pencere kenarından çekilerek ya da büyüt düğmesiyle büyütülebilir, görüntü de onunla büyür.
 
-## Testler
-
-- `python testler/calistir.py`: Bütün birim testleri. Kamera olmadan, uydurma verilerle çalışır.
-- `python araclar/durus_testi.py`: Rehberli duruş testi. Sırayla 13 duruş istenir, ölçümler `olcumler/` klasörüne CSV olarak kaydedilir (görüntü kaydedilmez).
-- `python araclar/durus_testi.py boyun`: Yalnızca kaplumbağa boyun testi (7 adım).
-- `python -m oturma.ses`: Bütün uyarı cümlelerini sırayla okur (hoparlör denemesi).
+Hoparlörü denemek için `python -m oturma.ses` bütün uyarı cümlelerini sırayla okur.
 
 ## Sınırlar
 

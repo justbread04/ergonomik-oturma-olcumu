@@ -29,10 +29,6 @@ class Yuz:
         d = np.asarray(sayilar, dtype=float)
         return cls(*d[:4], *d[4:14].reshape(5, 2))
 
-    def sayilar(self):
-        return np.concatenate([[self.x, self.y, self.w, self.h], self.goz1, self.goz2,
-                               self.burun, self.agiz1, self.agiz2])
-
     @property
     def goz_ortasi(self):
         return (self.goz1 + self.goz2) / 2

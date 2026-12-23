@@ -9,12 +9,9 @@ import numpy as np
 
 from .ayarlar import GOZLER_ARASI_CM, KAMERA_YATAY_ACI, KURALLAR, UZAKLIK_DUZELTMESI
 
-# yuzu_olc'un döndürdüğü 5 sayının adları
-OLCUM_ADLARI = ["merkez_x", "merkez_y", "yuz_boyutu", "goz_acisi", "burun_orani"]
-
 
 def yuzu_olc(yuz):
-    """Yüzden 5 ölçüm çıkarır (sırası OLCUM_ADLARI'ndaki gibi)."""
+    """Yüzden 5 ölçüm çıkarır: merkez x, merkez y, yüz boyutu, göz açısı, burun oranı."""
     goz_farki = yuz.goz2 - yuz.goz1
 
     # Baş öne eğildikçe burun ucu, göz ile ağız arasında ağza doğru kayar.

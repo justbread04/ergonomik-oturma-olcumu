@@ -8,7 +8,6 @@ from typing import NamedTuple
 PROJE = Path(__file__).resolve().parent.parent
 MODEL = PROJE / "model" / "face_detection_yunet_2023mar.onnx"
 SES_KLASORU = PROJE / "sesler"
-OLCUM_KLASORU = PROJE / "olcumler"
 
 # --- Puanlama --------------------------------------------------------------------
 
