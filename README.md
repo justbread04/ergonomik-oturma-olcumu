@@ -6,7 +6,7 @@ Bilgisayar başındaki oturuşu laptop kamerasıyla izleyip 100 üzerinden anlı
 
 ```
 main.py                         Programın başladığı yer: ölç, çiz, seslendir döngüsü
-Ergonomik_Oturma_Olcumu.bat     Çift tıklayınca programı açar
+kamburik.pyw                    Çift tıklayınca programı komut penceresi olmadan açar
 
 oturma/                         Programın parçaları
     ayarlar.py                  Bütün ayarlar: puanlar, süreler, renkler, uyarı cümleleri
@@ -19,6 +19,7 @@ oturma/                         Programın parçaları
 
 model/                          YuNet yüz modeli ve lisansı
 sesler/                         Uyarı cümlelerinin ses kayıtları (WAV)
+simge/                          Kamburik logosu (masaüstü simgesi)
 ```
 
 Kodu okumaya `main.py` ile başla; her adımda hangi dosyanın kullanıldığı en üstte yazıyor.
@@ -97,7 +98,7 @@ Yüz modeli `model/face_detection_yunet_2023mar.onnx` depoyla birlikte gelir, ay
 
 ## Kullanım
 
-Windows'ta `Ergonomik_Oturma_Olcumu.bat` dosyasına çift tıklamak yeterli. Ya da terminalden:
+Windows'ta `kamburik.pyw` dosyasına ya da ona açılan bir masaüstü kısayoluna çift tıklamak yeterli. Ya da terminalden:
 
 ```
 python main.py
